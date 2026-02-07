@@ -1,0 +1,36 @@
+# Enable Rewrite Engine
+RewriteEngine On
+
+# Prevent directory listing
+Options -Indexes
+
+# Allow access to existing files and directories
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Redirect everything to index.php (if using friendly URLs)
+RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+
+# Enable error reporting (for debugging - remove in production)
+php_flag display_errors on
+php_value error_reporting 32767
+
+# Secure sensitive files
+<FilesMatch "(db\.php|config\.php|backup\.sql|\.env)">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Block access to .htaccess itself
+<Files .htaccess>
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Force HTTPS (Remove if not needed)
+RewriteCond %{HTTPS} !=on
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# Force WWW (Remove if not needed)
+RewriteCond %{HTTP_HOST} ^classmateholidays\.com [NC]
+RewriteRule ^(.*)$ https://www.classmateholidays.com//$1 [R=301,L]
